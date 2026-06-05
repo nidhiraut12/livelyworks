@@ -163,16 +163,17 @@ class _SearchpageState extends State<Searchpage> {
     product();
 
   }
-Future<void> product() async{ 
-  final Response = await http.get(
-Uri.parse('https://dummyjson.com/products'),
-headers: {
-"Accept":'application/json',
-}
-
-
+Future<void> product() async {
+  final response = await http.get(
+    Uri.parse('https://dummyjson.com/products'),
+    headers: {
+      "Accept": "application/json",
+    },
   );
-  //pr("${Response}");
+
+  print(response.body);
+  final data = jsonDecode(response.body);
+  print(data);
 }
   Future<void> loadMovies() async {
     String data = await rootBundle.loadString('asset/data/movies.json');
@@ -206,7 +207,6 @@ headers: {
     });
   }
 
-  
   @override
   Widget build(BuildContext context) {
     final filteredApps = apps.where((app) {

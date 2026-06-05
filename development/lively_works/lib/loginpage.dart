@@ -11,82 +11,64 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final TextEditingController usernameController =
-    TextEditingController();
+  final TextEditingController usernameController = TextEditingController();
 
-final TextEditingController passwordController =
-    TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
 
-bool isLoading = false;
-String name='' ;
-String lastname='' ;
-String email='' ;
-String gender='' ;
-String username='' ;
-String image='' ;
+  bool isLoading = false;
+  String name = '';
+  String lastname = '';
+  String email = '';
+  String gender = '';
+  String username = '';
+  String image = '';
 
-Future<void> login(BuildContext context) async {
-  setState(() {
-    isLoading = true;
-  });
+  Future<void> login(BuildContext context) async {
+    setState(() {
+      isLoading = true;
+    });
 
-  final response = await http.post(
-    Uri.parse(
-      'https://dummyjson.com/auth/login',
-    ),
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: jsonEncode({
-      'username':
-          usernameController.text.trim(),
-      'password':
-          passwordController.text.trim(),
-    }),
-    
-  );
-final data = jsonDecode(response.body);
-
-setState(() {
-  isLoading = false;
-  name = data['firstName'];
-  lastname = data['lastName'];
-  email = data['email'];
-  gender = data['gender'];
-  username = data['username'];
-  image = data['image'];
-
-
-});
-
-  if (response.statusCode == 200) {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) =>
-            LandingPage(
-              gender:gender ,
-               username: username, 
-               email: email, 
-               lastName: lastname,
-               firstname:name ,
-               image: image,
-               ),
-      ),
+    final response = await http.post(
+      Uri.parse('https://dummyjson.com/auth/login'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'username': usernameController.text.trim(),
+        'password': passwordController.text.trim(),
+      }),
     );
-  } else {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Invalid Username or Password',
+    final data = jsonDecode(response.body);
+
+    setState(() {
+      isLoading = false;
+      name = data['firstName']??'';
+      lastname = data['lastName']??'';
+      email = data['email']??"";
+      gender = data['gender']??'';
+      username = data['username']??'';
+      image = data['image']??'';
+    });
+
+    if (response.statusCode == 200) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => LandingPage(
+            gender: gender,
+            username: username,
+            email: email,
+            lastName: lastname,
+            firstname: name,
+            image: image,
+          ),
         ),
-      ),
-    );
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Invalid Username or Password')),
+      );
+    }
   }
-}
-  
-  
+
   @override
   Widget build(BuildContext context) {
     const bgColor = Color(0xffF8F9F5);
@@ -95,10 +77,7 @@ setState(() {
       backgroundColor: bgColor,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 25,
-            vertical: 20,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 20),
           child: Column(
             children: [
               const SizedBox(height: 20),
@@ -137,20 +116,14 @@ setState(() {
 
               const Text(
                 "Welcome Back",
-                style: TextStyle(
-                  fontSize: 34,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 34, fontWeight: FontWeight.bold),
               ),
 
               const SizedBox(height: 10),
 
               Text(
                 "Sign in to continue your analytics journey",
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontSize: 15,
-                ),
+                style: TextStyle(color: Colors.grey, fontSize: 15),
               ),
 
               const SizedBox(height: 50),
@@ -175,13 +148,13 @@ setState(() {
                   ],
                 ),
                 child: TextField(
-  controller: usernameController,
-  decoration: const InputDecoration(
-    border: InputBorder.none,
-    icon: Icon(Icons.person_outline),
-    hintText: "Username",
-  ),
-)
+                  controller: usernameController,
+                  decoration: const InputDecoration(
+                    border: InputBorder.none,
+                    icon: Icon(Icons.person_outline),
+                    hintText: "Username",
+                  ),
+                ),
               ),
 
               const SizedBox(height: 25),
@@ -206,14 +179,14 @@ setState(() {
                   ],
                 ),
                 child: TextField(
-  controller: passwordController,
-  obscureText: true,
-  decoration: const InputDecoration(
-    border: InputBorder.none,
-    icon: Icon(Icons.lock_outline),
-    hintText: "Password",
-  ),
-)
+                  controller: passwordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    border: InputBorder.none,
+                    icon: Icon(Icons.lock_outline),
+                    hintText: "Password",
+                  ),
+                ),
               ),
 
               const SizedBox(height: 15),
@@ -224,9 +197,7 @@ setState(() {
                   onPressed: () {},
                   child: const Text(
                     "Forgot Password?",
-                    style: TextStyle(
-                      color: Colors.black54,
-                    ),
+                    style: TextStyle(color: Colors.black54),
                   ),
                 ),
               ),
@@ -257,23 +228,21 @@ setState(() {
                   color: Colors.transparent,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(30),
-           onTap: () {
-  login(context);
-},
+                    onTap: () {
+                      login(context);
+                    },
                     child: Center(
-  child: isLoading
-      ? const CircularProgressIndicator(
-          color: Colors.black,
-        )
-      : const Text(
-          "LOGIN",
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 17,
-            color: Colors.black,
-          ),
-        ),
-),
+                      child: isLoading
+                          ? const CircularProgressIndicator(color: Colors.black)
+                          : const Text(
+                              "LOGIN",
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 17,
+                                color: Colors.black,
+                              ),
+                            ),
+                    ),
                   ),
                 ),
               ),
@@ -282,16 +251,12 @@ setState(() {
 
               Row(
                 children: [
-                  Expanded(
-                    child: Divider(color: Colors.grey.shade400),
-                  ),
+                  Expanded(child: Divider(color: Colors.grey.shade400)),
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 15),
                     child: Text("OR"),
                   ),
-                  Expanded(
-                    child: Divider(color: Colors.grey.shade400),
-                  ),
+                  Expanded(child: Divider(color: Colors.grey.shade400)),
                 ],
               ),
 
@@ -324,9 +289,7 @@ setState(() {
                     SizedBox(width: 8),
                     Text(
                       "Continue with Google",
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -340,9 +303,7 @@ setState(() {
                   children: [
                     TextSpan(
                       text: "Sign Up",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
