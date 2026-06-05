@@ -4,7 +4,20 @@ import 'package:lively_works/screen/pages/profilepage.dart';
 import 'package:lively_works/screen/pages/searchpage.dart';
 
 class LandingPage extends StatefulWidget {
-  const LandingPage({super.key});
+  final gender; 
+  final username;
+  final email;
+  final lastName;
+  final firstname;
+  final image;
+  const LandingPage(
+    {super.key,
+    required this.gender, 
+    required this.username, 
+    required this.email,
+    required  this.lastName, 
+    required this.firstname, 
+    required this.image});
 
   @override
   State<LandingPage> createState() => _LandingPageState();
@@ -20,8 +33,15 @@ class _LandingPageState extends State<LandingPage> {
     final List<Widget> pages = [
       const Homepage(),
 
-     Profilepage(),
+     
      Searchpage(),
+     Profilepage(
+      gender: widget.gender, 
+      username: widget.username, 
+      lastName: widget.lastName, 
+      firstname: widget.firstname, 
+      image: widget.image, 
+      email: widget.email),
 
     
     ];

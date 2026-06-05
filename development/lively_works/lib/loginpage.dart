@@ -1,9 +1,92 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:lively_works/screen/landingpage.dart';
 
-class LoginPage extends StatelessWidget {
+class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  final TextEditingController usernameController =
+    TextEditingController();
+
+final TextEditingController passwordController =
+    TextEditingController();
+
+bool isLoading = false;
+String name='' ;
+String lastname='' ;
+String email='' ;
+String gender='' ;
+String username='' ;
+String image='' ;
+
+Future<void> login(BuildContext context) async {
+  setState(() {
+    isLoading = true;
+  });
+
+  final response = await http.post(
+    Uri.parse(
+      'https://dummyjson.com/auth/login',
+    ),
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: jsonEncode({
+      'username':
+          usernameController.text.trim(),
+      'password':
+          passwordController.text.trim(),
+    }),
+    
+  );
+final data = jsonDecode(response.body);
+
+setState(() {
+  isLoading = false;
+  name = data['firstName'];
+  lastname = data['lastName'];
+  email = data['email'];
+  gender = data['gender'];
+  username = data['username'];
+  image = data['image'];
+
+
+});
+
+  if (response.statusCode == 200) {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            LandingPage(
+              gender:gender ,
+               username: username, 
+               email: email, 
+               lastName: lastname,
+               firstname:name ,
+               image: image,
+               ),
+      ),
+    );
+  } else {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Invalid Username or Password',
+        ),
+      ),
+    );
+  }
+}
+  
+  
   @override
   Widget build(BuildContext context) {
     const bgColor = Color(0xffF8F9F5);
@@ -91,13 +174,14 @@ class LoginPage extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: const TextField(
-                  decoration: InputDecoration(
-                    border: InputBorder.none,
-                    icon: Icon(Icons.email_outlined),
-                    hintText: "Email Address",
-                  ),
-                ),
+                child: TextField(
+  controller: usernameController,
+  decoration: const InputDecoration(
+    border: InputBorder.none,
+    icon: Icon(Icons.person_outline),
+    hintText: "Username",
+  ),
+)
               ),
 
               const SizedBox(height: 25),
@@ -121,14 +205,15 @@ class LoginPage extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: const TextField(
-                  obscureText: true,
-                  decoration: InputDecoration(
-                    border: InputBorder.none,
-                    icon: Icon(Icons.lock_outline),
-                    hintText: "Password",
-                  ),
-                ),
+                child: TextField(
+  controller: passwordController,
+  obscureText: true,
+  decoration: const InputDecoration(
+    border: InputBorder.none,
+    icon: Icon(Icons.lock_outline),
+    hintText: "Password",
+  ),
+)
               ),
 
               const SizedBox(height: 15),
@@ -172,24 +257,23 @@ class LoginPage extends StatelessWidget {
                   color: Colors.transparent,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(30),
-                    onTap: () {
-                      Navigator.pushReplacement(
-  context,
-  MaterialPageRoute(
-    builder: (context) => const LandingPage(),
-  ),
-);
-                    },
-                    child: const Center(
-                      child: Text(
-                        "LOGIN",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 17,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ),
+           onTap: () {
+  login(context);
+},
+                    child: Center(
+  child: isLoading
+      ? const CircularProgressIndicator(
+          color: Colors.black,
+        )
+      : const Text(
+          "LOGIN",
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 17,
+            color: Colors.black,
+          ),
+        ),
+),
                   ),
                 ),
               ),
