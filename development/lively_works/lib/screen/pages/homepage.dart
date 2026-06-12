@@ -18,7 +18,8 @@ class _HomepageState extends State<Homepage> {
   Widget build(BuildContext context) { 
    
     return Scaffold(
-      appBar: customAppBar('home page'),
+            drawer: customDrawer(context),
+            appBar: customAppBar('Home Page'),
       body:   SingleChildScrollView(
   padding: const EdgeInsets.all(20),
   child: GridView.count(
@@ -38,7 +39,7 @@ class _HomepageState extends State<Homepage> {
       tabbar(icon: Icons.contacts, str: 'Contact', onTap: () {
         Navigator.push(context, MaterialPageRoute(builder: (context) => Contacts(),));
       },),
-      tabbar(icon: Icons.calendar_month, str: 'Calendar', onTap: () {
+      tabbar(icon: Icons.table_chart, str: 'Datatable', onTap: () {
         Navigator.push(context, MaterialPageRoute(builder: (context) => Calendar(),));
       },),
       tabbar(icon: Icons.message, str: 'Message', onTap: () {
@@ -77,7 +78,7 @@ class _HomepageState extends State<Homepage> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 45, color: Color(0xffA6C940)),
+              Icon(icon, size: 45, color: Color(0xffb3d166)),
               SizedBox(height: 10),
               Text(str),
             ],

@@ -18,117 +18,95 @@ class _LanguageState extends State<Language> {
     return Scaffold(
       backgroundColor: bgColor,
       appBar: customAppBar('Language'),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Card(
-            color: bgColor,
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+      body: RadioGroup<String>(
+        groupValue: selectedLanguage,
+        onChanged: (value) {
+          setState(() {
+            selectedLanguage = value ?? selectedLanguage;
+          });
+        },
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            Card(
+              color: bgColor,
+              elevation: 4,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const RadioListTile<String>(
+                activeColor: Color(0xffA6C940),
+                value: "English",
+                title: Text("English"),
+                subtitle: Text("English (United States)"),
+              ),
             ),
-            child: RadioListTile(
-              activeColor: const Color(0xffA6C940),
-              value: "English",
-              groupValue: selectedLanguage,
-              title: const Text("English"),
-              subtitle: const Text("English (United States)"),
-              onChanged: (value) {
-                setState(() {
-                  selectedLanguage = value!;
-                });
-              },
-            ),
-          ),
 
-          const SizedBox(height: 15),
+            const SizedBox(height: 15),
 
-          Card(
-            color: bgColor,
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+            Card(
+              color: bgColor,
+              elevation: 4,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const RadioListTile<String>(
+                activeColor: Color(0xffA6C940),
+                value: "Hindi",
+                title: Text("Hindi"),
+                subtitle: Text("हिन्दी"),
+              ),
             ),
-            child: RadioListTile(
-              activeColor: const Color(0xffA6C940),
-              value: "Hindi",
-              groupValue: selectedLanguage,
-              title: const Text("Hindi"),
-              subtitle: const Text("हिन्दी"),
-              onChanged: (value) {
-                setState(() {
-                  selectedLanguage = value!;
-                });
-              },
-            ),
-          ),
 
-          const SizedBox(height: 15),
+            const SizedBox(height: 15),
 
-          Card(
-            color: bgColor,
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+            Card(
+              color: bgColor,
+              elevation: 4,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const RadioListTile<String>(
+                activeColor: Color(0xffA6C940),
+                value: "Marathi",
+                title: Text("Marathi"),
+                subtitle: Text("मराठी"),
+              ),
             ),
-            child: RadioListTile(
-              activeColor: const Color(0xffA6C940),
-              value: "Marathi",
-              groupValue: selectedLanguage,
-              title: const Text("Marathi"),
-              subtitle: const Text("मराठी"),
-              onChanged: (value) {
-                setState(() {
-                  selectedLanguage = value!;
-                });
-              },
-            ),
-          ),
 
-          const SizedBox(height: 15),
+            const SizedBox(height: 15),
 
-          Card(
-            color: bgColor,
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+            Card(
+              color: bgColor,
+              elevation: 4,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const RadioListTile<String>(
+                activeColor: Color(0xffA6C940),
+                value: "Spanish",
+                title: Text("Spanish"),
+                subtitle: Text("Español"),
+              ),
             ),
-            child: RadioListTile(
-              activeColor: const Color(0xffA6C940),
-              value: "Spanish",
-              groupValue: selectedLanguage,
-              title: const Text("Spanish"),
-              subtitle: const Text("Español"),
-              onChanged: (value) {
-                setState(() {
-                  selectedLanguage = value!;
-                });
-              },
-            ),
-          ),
 
-          const SizedBox(height: 15),
+            const SizedBox(height: 15),
 
-          Card(
-            color: bgColor,
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+            Card(
+              color: bgColor,
+              elevation: 4,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const RadioListTile<String>(
+                activeColor: Color(0xffA6C940),
+                value: "French",
+                title: Text("French"),
+                subtitle: Text("Français"),
+              ),
             ),
-            child: RadioListTile(
-              activeColor: const Color(0xffA6C940),
-              value: "French",
-              groupValue: selectedLanguage,
-              title: const Text("French"),
-              subtitle: const Text("Français"),
-              onChanged: (value) {
-                setState(() {
-                  selectedLanguage = value!;
-                });
-              },
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

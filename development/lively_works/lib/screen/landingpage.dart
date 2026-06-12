@@ -4,20 +4,22 @@ import 'package:lively_works/screen/pages/profilepage.dart';
 import 'package:lively_works/screen/pages/searchpage.dart';
 
 class LandingPage extends StatefulWidget {
-  final gender; 
-  final username;
-  final email;
-  final lastName;
-  final firstname;
-  final image;
-  const LandingPage(
-    {super.key,
-    required this.gender, 
-    required this.username, 
+  final String gender;
+  final String username;
+  final String email;
+  final String lastName;
+  final String firstname;
+  final String image;
+
+  const LandingPage({
+    super.key,
+    required this.gender,
+    required this.username,
     required this.email,
-    required  this.lastName, 
-    required this.firstname, 
-    required this.image});
+    required this.lastName,
+    required this.firstname,
+    required this.image,
+  });
 
   @override
   State<LandingPage> createState() => _LandingPageState();
@@ -32,18 +34,15 @@ class _LandingPageState extends State<LandingPage> {
 
     final List<Widget> pages = [
       const Homepage(),
-
-     
-     Searchpage(),
-     Profilepage(
-      gender: widget.gender, 
-      username: widget.username, 
-      lastName: widget.lastName, 
-      firstname: widget.firstname, 
-      image: widget.image, 
-      email: widget.email),
-
-    
+      const Searchpage(),
+      Profilepage(
+        gender: widget.gender,
+        username: widget.username,
+        lastName: widget.lastName,
+        firstname: widget.firstname,
+        image: widget.image,
+        email: widget.email,
+      ),
     ];
 
     return Scaffold(
@@ -81,18 +80,9 @@ class _LandingPageState extends State<LandingPage> {
             });
           },
           items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home),
-              label: "Home",
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.search),
-              label: "Search",
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.person),
-              label: "Profile",
-            ),
+            BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
+            BottomNavigationBarItem(icon: Icon(Icons.search), label: "Search"),
+            BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profile"),
           ],
         ),
       ),

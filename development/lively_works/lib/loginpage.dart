@@ -1,6 +1,9 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:http/http.dart' as http;
 import 'package:lively_works/screen/landingpage.dart';
 
 class LoginPage extends StatefulWidget {
@@ -12,10 +15,11 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final TextEditingController usernameController = TextEditingController();
-
   final TextEditingController passwordController = TextEditingController();
 
   bool isLoading = false;
+  bool isGoogleLoading = false;
+
   String name = '';
   String lastname = '';
   String email = '';
@@ -23,50 +27,183 @@ class _LoginPageState extends State<LoginPage> {
   String username = '';
   String image = '';
 
-  Future<void> login(BuildContext context) async {
-    setState(() {
-      isLoading = true;
-    });
+  Future<void> login() async {
+    setState(() => isLoading = true);
 
-    final response = await http.post(
-      Uri.parse('https://dummyjson.com/auth/login'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'username': usernameController.text.trim(),
-        'password': passwordController.text.trim(),
-      }),
-    );
-    final data = jsonDecode(response.body);
+    try {
+      final response = await http.post(
+        Uri.parse('https://dummyjson.com/auth/login'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'username': usernameController.text.trim(),
+          'password': passwordController.text.trim(),
+        }),
+      );
 
-    setState(() {
-      isLoading = false;
-      name = data['firstName']??'';
-      lastname = data['lastName']??'';
-      email = data['email']??"";
-      gender = data['gender']??'';
-      username = data['username']??'';
-      image = data['image']??'';
-    });
+      final data = jsonDecode(response.body);
 
-    if (response.statusCode == 200) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => LandingPage(
-            gender: gender,
-            username: username,
-            email: email,
-            lastName: lastname,
-            firstname: name,
-            image: image,
+      if (!mounted) return;
+
+      setState(() {
+        name = data['firstName'] ?? '';
+        lastname = data['lastName'] ?? '';
+        email = data['email'] ?? '';
+        gender = data['gender'] ?? '';
+        username = data['username'] ?? '';
+        image = data['image'] ?? '';
+      });
+
+      if (response.statusCode == 200) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => LandingPage(
+              gender: gender,
+              username: username,
+              email: email,
+              lastName: lastname,
+              firstname: name,
+              image: image,
+            ),
           ),
-        ),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invalid Username or Password')),
-      );
+        );
+      } else {
+        _showError('Invalid Username or Password');
+      }
+    } catch (e) {
+      if (mounted) _showError('Login failed: $e');
+    } finally {
+      if (mounted) setState(() => isLoading = false);
     }
+  }
+
+Future<void> signInWithGoogle() async {
+  setState(() => isGoogleLoading = true);
+
+  try {
+    User? user;
+
+    if (kIsWeb) {
+      final provider = GoogleAuthProvider();
+      provider.addScope('email');
+      provider.addScope('profile');
+      final userCredential =
+          await FirebaseAuth.instance.signInWithPopup(provider);
+      user = userCredential.user;
+    } else {
+      final GoogleSignIn googleSignIn = GoogleSignIn.instance;
+
+      await googleSignIn.initialize(
+        serverClientId: 'YOUR_REAL_WEB_CLIENT_ID.apps.googleusercontent.com',
+      );
+
+      try {
+        await googleSignIn.disconnect();
+      } catch (_) {}
+
+      if (!googleSignIn.supportsAuthenticate()) {
+        _showError('Google Sign-In is not supported on this platform');
+        return;
+      }
+
+      GoogleSignInAccount googleUser;
+      try {
+        googleUser = await googleSignIn.authenticate();
+      } on GoogleSignInException catch (e) {
+        if (e.code == GoogleSignInExceptionCode.canceled) return;
+        _showError('Google sign-in failed: ${e.description}');
+        return;
+      }
+
+      // ✅ Get accessToken via authorizeScopes
+      final GoogleSignInClientAuthorization authorization =
+          await googleUser.authorizationClient.authorizeScopes(
+        ['email', 'profile', 'openid'],
+      );
+
+      // ✅ Get idToken via authorizeServer (requires serverClientId set above)
+      final GoogleSignInServerAuthorization? serverAuth =
+          await googleUser.authorizationClient.authorizeServer(
+        ['email', 'profile', 'openid'],
+      );
+
+      // ✅ GoogleAuthProvider.credential only accepts idToken and/or accessToken
+      final OAuthCredential credential = GoogleAuthProvider.credential(
+        accessToken: authorization.accessToken,
+        //idToken: serverAuth?.idToken, // idToken from server auth, may be null
+      );
+
+      final userCredential =
+          await FirebaseAuth.instance.signInWithCredential(credential);
+      user = userCredential.user;
+    }
+
+    if (!mounted || user == null) return;
+
+    final nameParts =
+        (user.displayName ?? '').trim().split(RegExp(r'\s+'));
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => LandingPage(
+          firstname: nameParts.isNotEmpty ? nameParts.first : '',
+          lastName:
+              nameParts.length > 1 ? nameParts.sublist(1).join(' ') : '',
+          email: user!.email ?? '',
+          username: user.displayName ?? user.email ?? '',
+          gender: '',
+          image: user.photoURL ?? '',
+        ),
+      ),
+    );
+  } on FirebaseAuthException catch (error) {
+    if (!mounted) return;
+    _showError(error.message ?? 'Authentication failed');
+  } catch (error) {
+    if (!mounted) return;
+    _showError('Google sign-in failed: $error');
+  } finally {
+    if (mounted) setState(() => isGoogleLoading = false);
+  }
+}
+
+void _showError(String message) {
+  // Remove the print with 000000000 prefix
+  if (!mounted) return;
+  print('000000000$message');
+  ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: Text(message)));
+}
+// DELETE the entire _getIdToken helper — it's no longer needed
+/// Helper: extracts the raw ID token from the account's server authorization,
+/// which is what Firebase credential needs.
+Future<String?> _getIdToken(GoogleSignInAccount googleUser) async {
+  try {
+    final serverAuth = await googleUser.authorizationClient.authorizeServer([
+      'email',
+      'profile',
+      'openid',
+    ]);
+    // serverAuth.serverAuthCode is the auth code; idToken comes via
+    // authorizationHeaders — use nonce-based flow for idToken
+    final headers = await googleUser.authorizationClient.authorizationHeaders([
+      'email',
+      'profile',
+      'openid',
+    ]);
+    return headers?['Authorization']?.replaceFirst('Bearer ', '');
+  } catch (_) {
+    return null;
+  }
+}
+ 
+
+  @override
+  void dispose() {
+    usernameController.dispose();
+    passwordController.dispose();
+    super.dispose();
   }
 
   @override
@@ -115,20 +252,17 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 40),
 
               const Text(
-                "Welcome Back",
+                "Welcome ",
                 style: TextStyle(fontSize: 34, fontWeight: FontWeight.bold),
               ),
-
               const SizedBox(height: 10),
-
-              Text(
+              const Text(
                 "Sign in to continue your analytics journey",
                 style: TextStyle(color: Colors.grey, fontSize: 15),
               ),
-
               const SizedBox(height: 50),
 
-              /// Email
+              /// Username Field
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 decoration: BoxDecoration(
@@ -159,7 +293,7 @@ class _LoginPageState extends State<LoginPage> {
 
               const SizedBox(height: 25),
 
-              /// Password
+              /// Password Field
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 decoration: BoxDecoration(
@@ -228,12 +362,11 @@ class _LoginPageState extends State<LoginPage> {
                   color: Colors.transparent,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(30),
-                    onTap: () {
-                      login(context);
-                    },
+                    onTap: isLoading ? null : login,
                     child: Center(
                       child: isLoading
-                          ? const CircularProgressIndicator(color: Colors.black)
+                          ? const CircularProgressIndicator(
+                              color: Colors.black)
                           : const Text(
                               "LOGIN",
                               style: TextStyle(
@@ -282,16 +415,30 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ],
                 ),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.g_mobiledata, size: 40),
-                    SizedBox(width: 8),
-                    Text(
-                      "Continue with Google",
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    key: const Key('google-sign-in-button'),
+                    borderRadius: BorderRadius.circular(30),
+                    onTap: isGoogleLoading ? null : signInWithGoogle,
+                    child: Center(
+                      child: isGoogleLoading
+                          ? const CircularProgressIndicator(
+                              color: Colors.black)
+                          : const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.g_mobiledata, size: 40),
+                                SizedBox(width: 8),
+                                Text(
+                                  "Continue with Google",
+                                  style:
+                                      TextStyle(fontWeight: FontWeight.w600),
+                                ),
+                              ],
+                            ),
                     ),
-                  ],
+                  ),
                 ),
               ),
 

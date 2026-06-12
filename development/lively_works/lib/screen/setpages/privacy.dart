@@ -13,6 +13,7 @@ class _PrivacyState extends State<Privacy> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: bgColor,
+
       appBar: customAppBar('Privacy & Security'),
       body: ListView(
         padding: const EdgeInsets.all(20),

@@ -11,11 +11,7 @@ class Onbording extends StatefulWidget {
 class _OnbordingState extends State<Onbording> {
   int currentPage = 0;
 
-  List<String> titles = [
-    "Welcome",
-    "Explore",
-    "Get Started",
-  ];
+  List<String> titles = ["Welcome", "Explore", "Get Started"];
 
   List<String> descriptions = [
     "Welcome to our application. Manage your tasks and enjoy a seamless experience.",
@@ -33,21 +29,13 @@ class _OnbordingState extends State<Onbording> {
         child: Column(
           children: [
             /// Image Placeholder
-            Container(
-              
-              child: Center(
-                child: Image.asset('asset/img.png'),
-              ),
-            ),
+            Center(child: Image.asset('asset/img.png')),
 
             const SizedBox(height: 40),
 
             Text(
               titles[currentPage],
-              style: const TextStyle(
-                fontSize: 30,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 20),
@@ -108,9 +96,7 @@ class _OnbordingState extends State<Onbording> {
                       Navigator.pop(context);
                     }
                   },
-                  child: Text(
-                    currentPage == 2 ? "Done" : "Next",
-                  ),
+                  child: Text(currentPage == 2 ? "Done" : "Next"),
                 ),
               ],
             ),
