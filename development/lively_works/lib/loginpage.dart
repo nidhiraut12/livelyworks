@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:lively_works/screen/landingpage.dart';
+import 'package:lively_works/signup.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -442,19 +443,25 @@ Future<String?> _getIdToken(GoogleSignInAccount googleUser) async {
                 ),
               ),
 
-              const SizedBox(height: 60),
+              const SizedBox(height: 20),
 
-              const Text.rich(
-                TextSpan(
-                  text: "Don't have an account? ",
+               
+                Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    TextSpan(
-                      text: "Sign Up",
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
+                    Text("Dont have an account? "),
+                  InkWell(onTap: () {
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => Signup(),));
+                  },
+                    child: Text(
+                         "Sign Up",
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                  ),
                   ],
                 ),
-              ),
+              
             ],
           ),
         ),

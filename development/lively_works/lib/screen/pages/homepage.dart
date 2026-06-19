@@ -39,8 +39,8 @@ class _HomepageState extends State<Homepage> {
       tabbar(icon: Icons.contacts, str: 'Contact', onTap: () {
         Navigator.push(context, MaterialPageRoute(builder: (context) => Contacts(),));
       },),
-      tabbar(icon: Icons.table_chart, str: 'Datatable', onTap: () {
-        Navigator.push(context, MaterialPageRoute(builder: (context) => Calendar(),));
+      tabbar(icon: Icons.table_chart, str: 'Map', onTap: () {
+        Navigator.push(context, MaterialPageRoute(builder: (context) => MapScreen(),));
       },),
       tabbar(icon: Icons.message, str: 'Message', onTap: () {
         Navigator.push(context, MaterialPageRoute(builder: (context) => Message(),));
